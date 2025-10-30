@@ -1,0 +1,44 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: CSV ingest Lambda – inspects S3 object and registers in Snowflake
+
+Parameters:
+  BucketName:
+    Type: String
+    Description: Raw data bucket name
+
+Resources:
+  CsvIngestFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./lambda_csv_ingest/
+      Handler: handler.lambda_handler
+      Runtime: python3.12
+      Timeout: 30
+      MemorySize: 256
+      Policies:
+        - S3ReadPolicy:
+            BucketName: !Ref BucketName
+      Environment:
+        Variables:
+          SF_ACCOUNT: your_account
+          SF_USER: your_user
+          SF_PASSWORD: your_password  # Use Secrets Manager in prod
+          SF_DATABASE: CONTROL
+          SF_SCHEMA: CONTROL
+          SF_WAREHOUSE: ETL_WH
+      Events:
+        S3PutEvent:
+          Type: S3
+          Properties:
+            Bucket: !Ref RawBucket
+            Events: s3:ObjectCreated:*
+
+  RawBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref BucketName
+
+Outputs:
+  FunctionName:
+    Value: !Ref CsvIngestFunction
