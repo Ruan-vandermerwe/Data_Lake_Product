@@ -1,7 +1,6 @@
 # Slipstream Ingestion
 
 A minimal, production-lean slice for **CSV → S3 → Lambda → Snowflake** with schema-drift tolerance and an approval workflow.
-
 ## Structure
 ```
 slipstream-ingestion/
@@ -15,7 +14,6 @@ slipstream-ingestion/
   .gitlab-ci.yml
   README.md
 ```
-
 ## Quick start
 1. Create Snowflake objects:
    ```sql
